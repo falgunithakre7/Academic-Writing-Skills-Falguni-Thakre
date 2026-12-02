@@ -1,0 +1,200 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage{graphicx}
+\usepackage[margin=1in]{geometry}
+\usepackage{array}
+
+\title{Experiment No. 3 \\ \large Working with Tables, Images and Figures in LaTeX}
+\author{Falguni Thakre}
+\date{September 7, 2026}
+
+\begin{document}
+
+\maketitle
+
+\vspace{0.3cm}
+\noindent \textbf{Aim:} To understand how logical truth tables are represented, how images are inserted into a LaTeX document, and how the \texttt{figure} environment is used to display and reference images with captions and labels.
+
+\vspace{0.3cm}
+\noindent \textbf{Software Used:} Overleaf (Online LaTeX Editor)
+
+\vspace{0.5cm}
+\hrule
+\vspace{0.5cm}
+
+\section{Program 1: Truth Tables with Descriptions}
+
+A truth table lists every possible combination of input values for a logic operation, along with the resulting output. Truth tables are useful because they show the exact behaviour of a logic gate for all possible inputs, without any ambiguity. Below are the truth tables for the six basic logic operations: AND, OR, NOT, XOR, NAND and NOR.
+
+\subsection*{AND Operation}
+The AND operation gives an output of 1 only when both inputs are 1. In all other cases, the output is 0.
+
+\begin{center}
+\begin{tabular}{|c|c|c|}
+\hline
+A & B & A AND B \\
+\hline
+0 & 0 & 0 \\
+\hline
+0 & 1 & 0 \\
+\hline
+1 & 0 & 0 \\
+\hline
+1 & 1 & 1 \\
+\hline
+\end{tabular}
+\end{center}
+
+\subsection*{OR Operation}
+The OR operation gives an output of 1 when at least one of the inputs is 1. The output is 0 only when both inputs are 0.
+
+\begin{center}
+\begin{tabular}{|c|c|c|}
+\hline
+A & B & A OR B \\
+\hline
+0 & 0 & 0 \\
+\hline
+0 & 1 & 1 \\
+\hline
+1 & 0 & 1 \\
+\hline
+1 & 1 & 1 \\
+\hline
+\end{tabular}
+\end{center}
+
+\subsection*{NOT Operation}
+The NOT operation simply reverses the input value. It is the only operation here that takes a single input instead of two.
+
+\begin{center}
+\begin{tabular}{|c|c|}
+\hline
+A & NOT A \\
+\hline
+0 & 1 \\
+\hline
+1 & 0 \\
+\hline
+\end{tabular}
+\end{center}
+
+\subsection*{XOR Operation}
+The XOR (Exclusive OR) operation gives an output of 1 only when the two inputs are different from each other. If both inputs are the same, the output is 0.
+
+\begin{center}
+\begin{tabular}{|c|c|c|}
+\hline
+A & B & A XOR B \\
+\hline
+0 & 0 & 0 \\
+\hline
+0 & 1 & 1 \\
+\hline
+1 & 0 & 1 \\
+\hline
+1 & 1 & 0 \\
+\hline
+\end{tabular}
+\end{center}
+
+\subsection*{NAND Operation}
+The NAND operation is simply the opposite of the AND operation. It gives an output of 0 only when both inputs are 1, and 1 in every other case.
+
+\begin{center}
+\begin{tabular}{|c|c|c|}
+\hline
+A & B & A NAND B \\
+\hline
+0 & 0 & 1 \\
+\hline
+0 & 1 & 1 \\
+\hline
+1 & 0 & 1 \\
+\hline
+1 & 1 & 0 \\
+\hline
+\end{tabular}
+\end{center}
+
+\subsection*{NOR Operation}
+The NOR operation is the opposite of the OR operation. It gives an output of 1 only when both inputs are 0.
+
+\begin{center}
+\begin{tabular}{|c|c|c|}
+\hline
+A & B & A NOR B \\
+\hline
+0 & 0 & 1 \\
+\hline
+0 & 1 & 0 \\
+\hline
+1 & 0 & 0 \\
+\hline
+1 & 1 & 0 \\
+\hline
+\end{tabular}
+\end{center}
+
+\vspace{0.2cm}
+\noindent These six tables cover the basic logic gates that all other logical circuits are built from. NAND and NOR are especially important because either one of them, on its own, can be used to build any other logic gate, which is why they are often called \emph{universal gates}.
+
+\newpage
+\section{Program 2: Image Insertion}
+
+LaTeX allows pictures, photographs and diagrams to be placed directly inside a document. To do this, the image file first has to be uploaded to the project folder, and the document must load the graphics package in the preamble. Once this is done, the image can be placed anywhere in the text simply by giving its file name at the required position. The image below has been centred on the page and displayed at a fixed width.
+
+\begin{center}
+\includegraphics[width=8cm]{sample_image (2).png}
+\end{center}
+
+\vspace{0.3cm}
+\noindent Information about the image used above:
+\begin{itemize}
+\item File name: sample\_image.png
+\item File format: PNG
+\item Original dimensions: 800 x 600 pixels
+\item Colour mode: RGB
+\item Displayed width on this page: 8 cm
+\end{itemize}
+
+\noindent The width of a displayed image can be changed to any fixed length, such as 5 cm or 10 cm, or it can be set relative to the width of the page itself, so that the image automatically resizes if the page size changes. Keeping the image width relative to the page is usually a better practice, since the layout then stays consistent even if the document margins are edited later.
+
+\newpage
+\section{Program 3: Figure with Description}
+
+Instead of placing an image directly in the running text, LaTeX also allows an image to be placed inside a \texttt{figure} block. This is the standard way of displaying a picture, chart or diagram in a report, because it automatically numbers the figure, attaches a caption describing what it shows, and creates a label that can be used to refer back to it later from anywhere else in the document.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=8cm]{sample_figure (1).png}
+\caption{Bar chart showing marks obtained in five subjects.}
+\label{fig:marks}
+\end{figure}
+
+\noindent As shown in Figure \ref{fig:marks}, the chart compares the marks scored in five subjects. Computer Science has the highest score at 92 marks, while Chemistry has the lowest at 58 marks. The remaining three subjects, Maths, Physics and English, lie in between these two values.
+
+\noindent Referring to a figure using its label instead of typing the figure number directly is useful because the number updates automatically. Even if more figures are added earlier in the document later on, this figure will still be referred to correctly without the writer having to go back and fix the number by hand.
+
+\newpage
+\section{Additional Program: A Second Figure for Comparison}
+
+A document is not limited to a single figure. More figures can be added in exactly the same way, and each one gets its own independent number and label. The figure below shows a line chart plotted from a different set of data, so that it can be compared with the bar chart used earlier.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=8cm]{sample_line.png}
+\caption{Line chart showing weekly attendance percentage over eight weeks.}
+\label{fig:attendance}
+\end{figure}
+
+\noindent Figure \ref{fig:attendance} shows that attendance stayed mostly between 85\% and 95\%, with a single dip to 78\% in the fifth week. A line chart is generally a better choice than a bar chart when the data changes over time, since the connecting line makes the overall trend easier to follow at a glance, whereas Figure \ref{fig:marks} on the earlier page used a bar chart because it was comparing separate, unrelated categories rather than a trend.
+
+\vspace{0.3cm}
+\noindent Both figures in this document were numbered automatically by LaTeX in the order they appear, which is one of the main advantages of using the \texttt{figure} environment instead of placing images directly in the text.
+
+\newpage
+\section{Conclusion}
+
+Through this experiment, truth tables for the six basic logic operations were prepared, and it was observed that AND, OR and XOR each depend on two inputs while NOT depends on a single input, and that NAND and NOR are simply the opposite of AND and OR. It was also observed how an image can be inserted directly into a LaTeX document, and how the \texttt{figure} environment is a better choice than a plain image whenever a caption, an automatic number, or a label for cross-referencing is required. Overall, this experiment gave a clear, practical understanding of how tables, images and figures are handled together inside a single LaTeX document.
+
+\end{document}
