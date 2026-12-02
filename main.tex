@@ -1,58 +1,200 @@
-\documentclass[12pt]{article}
+\documentclass[aspectratio=169,10pt]{beamer}
+\usetheme{Madrid}
+\usecolortheme{beaver}
+\usepackage[utf8]{inputenc}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.16}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
+\usepackage{booktabs,array,tabularx}
+\usepackage{amsmath,braket}
 
-\usepackage[a4paper, textwidth=6.5in, textheight=9.5in]{geometry}
-\usepackage{fancyhdr}
-\usepackage{setspace}
-
-\pagestyle{fancy}
-\setlength{\headheight}{14.5pt}
-\lhead{Time Complexity}
-\rhead{Big-O Notation}
-\lfoot{Computer Science}
-\cfoot{\thepage}
-\rfoot{2026-08-17}
-
-\setlength{\parskip}{6pt}
-\setlength{\parindent}{0pt}
-
-\title{Time Complexity and Big-O Notation}
+\title[Variational QML with QED]{Variational Quantum Machine Learning\\with Quantum Error Detection}
+\subtitle{Presentation based on Adermann, Suzuki \& Usman, \emph{Quantum Mach. Intell.} \textbf{8}, 1 (2026)}
 \author{Falguni Thakre}
-\date{2026-08-17}
+\institute[SIT Nagpur]{B.Tech Computer Science \& Engineering\\Symbiosis Institute of Technology, Nagpur}
+\date{26 October 2026}
+
+\setbeamertemplate{navigation symbols}{}
 
 \begin{document}
 
-\maketitle
-\thispagestyle{fancy}
-\onehalfspacing
 
-\section{Introduction}
-When we write a program, we often want to know how its running time grows as the input size grows. \textbf{Time complexity} is a way of describing this growth using a mathematical notation called \textbf{Big-O notation}.
+\begin{frame}
+  \titlepage
+\end{frame}
 
-\vspace{0.5cm}
 
-\section{What is Big-O Notation?}
-Big-O notation describes the \emph{upper bound} of an algorithm's running time. For example, an algorithm with time complexity \texttt{O(n)} takes time roughly proportional to the size \texttt{n} of its input, whereas an algorithm with time complexity $O(n^2)$ grows much faster.
+\begin{frame}{Introduction}
+  \begin{itemize}
+    \item \textbf{Quantum machine learning (QML)} exploits superposition and entanglement, aiming at speed-ups, better pattern recognition and robustness to adversarial attacks.
+    \item Most QML studies assume \textbf{noise-free, classically simulated} environments; on NISQ devices, noise distorts computations.
+    \item \textbf{Quantum error correction (QEC)} is needed for scalability, but its resource overhead is high and few works connect it with QML.
+    \item The $[[4,2,2]]$ stabiliser code is the simplest code that detects single-qubit $X$ and $Z$ errors.
+    \item \textbf{Contribution:} first implementation of a stabiliser-based error-detection code on a QML algorithm --- a parity-classifying Variational Quantum Classifier (VQC).
+  \end{itemize}
+\end{frame}
 
-\subsection{Common Time Complexities}
-Some of the most common time complexities, from fastest to slowest, are \texttt{O(1)}, \texttt{O(log n)}, \texttt{O(n)}, \texttt{O(n log n)},
-$O(n^2)$ and $O(2^n)$.
 
-\vspace{0.3cm}
-Best case\hspace{1.5cm}Average case\hspace{1.5cm}Worst case
+\begin{frame}{Literature Review}
+  \scriptsize
+  \renewcommand{\arraystretch}{1.15}
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.1cm} >{\raggedright\arraybackslash}p{2.6cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
+    \toprule
+    \textbf{Paper} & \textbf{Method} & \textbf{Working} & \textbf{Limitations}\\
+    \midrule
+    Biamonte et al., \emph{Quantum machine learning} (2017) & Review of quantum ML algorithms & Surveys quantum speed-ups for learning tasks using quantum data and linear algebra routines & Largely theoretical; assumes ideal hardware\\
+    Cong et al., \emph{Quantum convolutional neural networks} (2019) & QCNN & Convolution and pooling layers realised with parameterised quantum circuits & Noise sensitivity on real devices\\
+    Havl\'i\v{c}ek et al., \emph{Supervised learning with quantum-enhanced feature spaces} (2019) & Quantum feature maps, kernel/variational classifier & Maps classical data into Hilbert space and classifies with a trained circuit & NISQ noise limits accuracy and circuit depth\\
+    Liu et al., \emph{Rigorous quantum speed-up in supervised ML} (2021) & Quantum kernel methods & Proves speed-up for a classification task via quantum feature maps & Contrived problem; hardness-based, not general\\
+    West et al., \emph{Drastic circuit depth reductions\ldots} (2024) & Approximate amplitude encoding & Shortens encoding circuits while preserving adversarial robustness & Mitigation only; no error correction\\
+    Calderbank \& Shor (1996); Steane (1996) & CSS stabiliser codes & Detect/correct errors through stabiliser (syndrome) measurements & High qubit overhead for full codes\\
+    Vaidman et al., \emph{Error prevention scheme with four particles} (1996) & Four-qubit code (basis of $[[4,2,2]]$) & Encodes 2 logical qubits in 4 physical qubits to detect single errors & Detects but cannot correct errors\\
+    \bottomrule
+  \end{tabularx}
+\end{frame}
 
-\section{Why Time Complexity Matters}
-Understanding time complexity helps a programmer choose the
-\underline{right algorithm} for a given problem, especially when the input size is \emph{large}. An algorithm that works well for small inputs may become far too slow as the input grows.
 
-\section{Conclusion}
-Thus, we have successfully created a document using FONTS, LAYOUT and SPACING.
-Big-O notation gives programmers a simple, consistent way to compare algorithms independent of the specific machine they run on. Along with a well-chosen page layout, such as the one used in this document, it helps keep technical writing both \textbf{correct} and \textbf{readable}.
+\begin{frame}{Methodology: Architecture}
+  \begin{center}
+  \begin{tikzpicture}[x=1cm,y=1cm,>=Stealth,scale=1.15]
+    
+    \draw (-0.5,1) -- (8.3,1);
+    \draw (-0.5,0) -- (4.4,0);
+    \node[left] at (-0.5,1) {$\ket{1}$};
+    \node[left] at (-0.5,0) {$\ket{0}$};
+    
+    \draw (1.3,1) circle (0.2);
+    \draw (1.3,1.2) -- (1.3,0);
+    \fill (1.3,0) circle (0.07);
+    
+    \node[draw,fill=blue!10,minimum width=1.2cm,minimum height=0.7cm] (R) at (3.4,1) {$R(\theta)$};
+    
+    \node[draw,fill=gray!10,minimum width=0.9cm,minimum height=0.7cm] (M) at (5.6,1) {};
+    \draw (5.35,0.85) arc (160:20:0.28);
+    \draw[->] (5.6,0.85) -- (5.8,1.2);
+    \node[right] at (8.3,1) {$\langle Z_0\rangle$};
+    \node[above,font=\scriptsize] at (1.3,1.5) {parity};
+    \node[above,font=\scriptsize] at (3.4,1.5) {trainable};
+    \node[above,font=\scriptsize] at (5.6,1.5) {readout};
+  \end{tikzpicture}
+  \end{center}
+  \begin{itemize}
+    \item 2-qubit VQC: CNOT computes parity, one trainable rotation $R(\theta)$, $Z$-basis readout of qubit 0 (1000 shots).
+    \item Logically encoded with $[[4,2,2]]$: CNOT $\to$ SWAP of two physical qubits; each rotation uses an \textbf{ancilla qubit}.
+  \end{itemize}
+  {\tiny Circuit redrawn after Fig.~1 of Adermann et al. (2026).}
+\end{frame}
 
-\vspace{0.5cm}
 
-\noindent\textit{A Project by}\\
-\textsf{Falguni Thakre}\\
-\textsf{26070521099}\\
-\textsf{2026-08-17}
+\begin{frame}{Methodology: Encoding, Noise and Simulation}
+  \begin{columns}[T]
+    \begin{column}{0.52\textwidth}
+      \textbf{Logical encoding}
+      \begin{align*}
+        \ket{00}_L &= \tfrac{1}{\sqrt2}(\ket{0000}+\ket{1111})\\
+        \ket{01}_L &= \tfrac{1}{\sqrt2}(\ket{0011}+\ket{1100})\\
+        \ket{10}_L &= \tfrac{1}{\sqrt2}(\ket{0101}+\ket{1010})\\
+        \ket{11}_L &= \tfrac{1}{\sqrt2}(\ket{0110}+\ket{1001})
+      \end{align*}
+      \begin{itemize}
+        \item Errors detected by \textbf{syndrome extraction} with ancilla measurements.
+        \item Detection only (no correction): flagged runs are discarded.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \textbf{Noise models}
+      \begin{itemize}
+        \item Probabilistic \textbf{gate noise}
+        \item \textbf{Environmental noise}
+      \end{itemize}
+      \vspace{2pt}
+      \footnotesize
+      \begin{tabular}{@{}ll@{}}
+        \toprule
+        \textbf{Setting} & \textbf{Value}\\
+        \midrule
+        Logical qubits & 2\\
+        Code & $[[4,2,2]]$\\
+        Parameter & single $\theta$\\
+        Measurement & $\langle Z\rangle$, 1000 shots\\
+        Training & 100 iterations\\
+        Tool & PennyLane, Python 3.12.3\\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+
+\begin{frame}{Results}
+  \begin{center}
+  \IfFileExists{results.png}{
+    \includegraphics[height=0.58\textheight]{results.png}
+  }{
+  \begin{tikzpicture}
+    \begin{axis}[width=0.6\textwidth,height=0.5\textheight,
+      xlabel={Ancilla error rate},ylabel={Training accuracy at convergence},
+      xmin=0,xmax=1,ymin=0,ymax=1.05,xtick=\empty,ytick={0,1},
+      legend style={at={(0.97,0.97)},anchor=north east,font=\scriptsize},
+      title={\scriptsize Schematic of reported trend (replace with Fig. from paper)}]
+      \addplot[thick,blue,domain=0:1,samples=50]{1-0.35*x^2};
+      \addplot[thick,red,dashed,domain=0:1,samples=50]{1-0.6*x};
+      \addplot[thick,gray,dotted] coordinates {(0.6,0)(0.6,1.05)};
+      \legend{With error detection,Without error detection,Ancilla threshold}
+    \end{axis}
+  \end{tikzpicture}}
+  \end{center}
+  \begin{itemize}
+    \item The $[[4,2,2]]$ code \textbf{improves training accuracy at convergence} compared with noisy runs without error detection.
+    \item The benefit holds only while \textbf{ancilla error rates stay below a threshold}; above it, ancilla errors propagate to physical qubits.
+  \end{itemize}
+\end{frame}
+
+
+\begin{frame}{Discussion}
+  \begin{itemize}
+    \item \textbf{Ancilla bottleneck:} logical rotations need ancillas, and errors on them spread to the data qubits, capping achievable accuracy.
+    \item Detection discards bad runs but cannot fix errors, so reliability depends on low ancilla noise.
+    \item The finding extends to QML with full QEC whenever the code needs ancillas for logical rotations but cannot fully correct propagated errors.
+    \item \textbf{Cost:} even this smallest case needs 20 qubits for five rounds of syndrome extraction.
+    \item \textbf{Limitations:} tiny 2-qubit, single-parameter classifier; classical simulation with simple noise models.
+    \item \textbf{Future work:} additional error correction or mitigation, larger models and hardware tests.
+  \end{itemize}
+\end{frame}
+
+
+\begin{frame}{Conclusion}
+  \vspace{0.3cm}
+  This work presents the first implementation of a stabiliser-based error-detection code on a quantum machine learning algorithm, encoding a parity-classifying variational quantum classifier with the $[[4,2,2]]$ code and simulating it under gate and environmental noise. Error detection improves training accuracy at convergence compared with noisy runs without it, but only when ancilla qubit error rates remain below a specific threshold, because ancilla errors propagate to the physical qubits. The result shows that QML with error correction is limited when logical rotations rely on ancillas that the code cannot fully protect, and it motivates additional error correction or mitigation strategies for practical QML on quantum devices.
+\end{frame}
+
+
+\begin{frame}[t]{References}
+  \tiny
+  \begin{thebibliography}{99}
+    \setlength{\itemsep}{0pt}
+    \bibitem{r1} Adermann, E., Suzuki, H., Usman, M.: Variational quantum machine learning with quantum error detection. Quantum Mach. Intell. 8, 1 (2026). doi:10.1007/s42484-026-00347-y
+    \bibitem{r2} Biamonte, J., et al.: Quantum machine learning. Nature 549(7671), 195--202 (2017)
+    \bibitem{r3} Cong, I., Choi, S., Lukin, M.D.: Quantum convolutional neural networks. Nat. Phys. 15(12), 1273--1278 (2019)
+    \bibitem{r4} Havl\'i\v{c}ek, V., et al.: Supervised learning with quantum-enhanced feature spaces. Nature 567(7747), 209--212 (2019)
+    \bibitem{r5} Schuld, M., Killoran, N.: Quantum machine learning in feature Hilbert spaces. Phys. Rev. Lett. 122, 040504 (2019)
+    \bibitem{r6} Beer, K., et al.: Training deep quantum neural networks. Nat. Commun. 11(1) (2020)
+    \bibitem{r7} Lloyd, S., Mohseni, M., Rebentrost, P.: Quantum algorithms for supervised and unsupervised machine learning. arXiv:1307.0411 (2013)
+    \bibitem{r8} Rebentrost, P., Mohseni, M., Lloyd, S.: Quantum support vector machine for big data classification. Phys. Rev. Lett. 113, 130503 (2014)
+    \bibitem{r9} Lloyd, S., Mohseni, M., Rebentrost, P.: Quantum principal component analysis. Nat. Phys. 10(9), 631--633 (2014)
+    \bibitem{r10} Liu, Y., Arunachalam, S., Temme, K.: A rigorous and robust quantum speed-up in supervised machine learning. Nat. Phys. 17(9), 1013--1017 (2021)
+    \bibitem{r11} Wang, Z., van der Laan, T., Usman, M.: Self-adaptive quantum kernel principal component analysis for compact readout of chemiresistive sensor arrays. Adv. Sci. (2025)
+    \bibitem{r12} Wu, Y., Adermann, E., Thapa, C., Camtepe, S., Suzuki, H., Usman, M.: Radio signal classification by adversarially robust quantum machine learning. arXiv:2312.07821 (2023)
+    \bibitem{r13} West, M.T., et al.: Benchmarking adversarially robust quantum machine learning at scale. Phys. Rev. Res. 5(2), 023186 (2023)
+    \bibitem{r14} West, M.T., et al.: Drastic circuit depth reductions with preserved adversarial robustness by approximate encoding for quantum machine learning. Intell. Comput. 3 (2024)
+    \bibitem{r15} Dowling, N., et al.: Adversarial robustness guarantees for quantum classifiers. arXiv:2405.10360 (2024)
+    \bibitem{r16} Khatun, A., Usman, M.: Quantum transfer learning with adversarial robustness for classification of high-resolution image datasets. Adv. Quantum Technol. (2024)
+    \bibitem{r17} Calderbank, A.R., Shor, P.W.: Good quantum error-correcting codes exist. Phys. Rev. A 54(2), 1098--1105 (1996)
+    \bibitem{r18} Steane, A.M.: Simple quantum error-correcting codes. Phys. Rev. A 54, 4741--4751 (1996)
+    \bibitem{r19} Vaidman, L., Goldenberg, L., Wiesner, S.: Error prevention scheme with four particles. Phys. Rev. A 54(3), R1745--R1748 (1996)
+    \bibitem{r20} Bergholm, V., et al.: PennyLane: automatic differentiation of hybrid quantum-classical computations. arXiv:1811.04968 (2022)
+  \end{thebibliography}
+\end{frame}
 
 \end{document}
