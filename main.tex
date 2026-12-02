@@ -1,47 +1,87 @@
-\documentclass[11pt,a4paper]{article}
-\usepackage[utf8]{inputenc}
-\usepackage[T1]{fontenc}
-\usepackage{geometry}
-\geometry{margin=1in}
-\usepackage{enumitem}
-\usepackage{amsmath}
-\usepackage{titlesec}
-\usepackage{parskip}
+\documentclass[10.5pt,a4paper]{article}
 
-\title{Practical 12 \\ Summary of Technical Limitations and Document Issues \\ of Variational Quantum Machine Learning with Quantum Error Detection}
-\author{Falguni Thakre \\ PRN: 26070521099}
-\date{}
+\usepackage[margin=0.7in,top=0.55in,bottom=0.55in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[usenames,dvipsnames]{xcolor}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage[colorlinks=true,urlcolor=NavyBlue]{hyperref}
+
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+
+\definecolor{accent}{HTML}{1F3A5F}
+\titleformat{\section}{\large\bfseries\color{accent}\scshape}{}{0em}{}[\vspace{-0.6em}\color{accent}\rule{\linewidth}{0.6pt}]
+\titlespacing*{\section}{0pt}{9pt}{5pt}
+
+\setlist[itemize]{leftmargin=1.3em,itemsep=1.5pt,topsep=2pt,parsep=0pt,label=\textbullet}
+
+\newcommand{\entry}[2]{\textbf{#1}\hfill #2\par}
+\newcommand{\subentry}[2]{\textit{#1}\hfill\textit{#2}\par}
 
 \begin{document}
 
-\maketitle
+\begin{center}
+  {\Huge\bfseries\color{accent} Falguni Deepak Thakre}\\[5pt]
+  Nagpur, Maharashtra, India \quad$|$\quad
+  \href{mailto:falguni.thakre.batch2026@sitnagpur.siu.edu.in}{falguni.thakre.batch2026@sitnagpur.siu.edu.in}
+\end{center}
 
-\section*{Identified Technical and Document Issues}
+\section*{Objective}
+First-year B.Tech Computer Science and Engineering student with a strong interest in logical
+problem-solving, software development and embedded systems. Building a solid foundation in C
+programming through structured coursework, certification and hands-on projects, and seeking
+opportunities to apply and grow these skills.
 
-\begin{enumerate}[label=\textbf{\arabic*.}, leftmargin=*, itemsep=0.75em]
-    \item \textbf{Detection-Only Capability of the $[[4, 2, 2]]$ Stabiliser Code:} The chosen Calderbank-Shor-Steane (CSS) code protects two logical qubits using four physical qubits, but it only facilitates the detection---not active correction---of single-qubit $X$ and $Z$ errors via syndrome extraction.
+\section*{Education}
+\entry{Bachelor of Technology (B.Tech) in Computer Science and Engineering}{2026 -- 2030 (Expected)}
+\subentry{Symbiosis Institute of Technology, Nagpur, Maharashtra}{1st Year Undergraduate}
+\begin{itemize}
+  \item \textbf{Relevant Coursework:} Programming for Problem Solving, Engineering Mathematics, Basic Electronics
+\end{itemize}
 
-    \item \textbf{Non-Transversal Logical Rotation Gates:} Logical rotation gates $R_X(\theta)$ cannot be applied transversally in the $[[4, 2, 2]]$ encoding, requiring auxiliary ancilla qubits and entangling CNOT sequences for implementation.
+\vspace{4pt}
+\entry{Higher Secondary Education (Class XII)}{2026}
+\subentry{M.H.J. Institute of Science \& Commerce, Nagpur, Maharashtra}{Percentage: 70.67\%}
+\begin{itemize}
+  \item \textbf{Stream:} Science (Physics, Chemistry, Mathematics)
+\end{itemize}
 
-    \item \textbf{Ancilla-to-Data Error Propagation:} Because ancilla qubits interact directly with the physical data register via CNOT gates, errors occurring on the ancillas propagate to the physical qubits and generate correlated errors that may evade stabiliser detection.
+\section*{Technical Skills}
+\begin{itemize}
+  \item \textbf{Programming Languages:} C (variables, control structures, loops, arrays, functions)
+  \item \textbf{Web Technologies:} HTML5, CSS3 (basics)
+  \item \textbf{Hardware \& Prototyping:} Arduino UNO (basic microcontroller programming and circuit interfacing)
+  \item \textbf{Tools \& Documentation:} LaTeX, Arduino IDE, VS Code
+\end{itemize}
 
-    \item \textbf{Strict Ancilla Error Rate Thresholds:} Achieving a target training accuracy of at least $0.90$ requires keeping ancilla Pauli error rates below $p_{\text{anc}} = 0.003$ (mean fidelity $0.85$) under gate noise and $p_{\text{anc}} = 0.004$ (mean fidelity $0.83$) under environmental noise.
+\section*{Projects}
+\entry{Basic Microcontroller Projects (Arduino UNO)}{Academic / Self-Initiated}
+\begin{itemize}
+  \item Assembled introductory hardware circuits using an Arduino UNO, breadboard, LEDs and basic sensors.
+  \item Wrote and uploaded C++-based sketches via the Arduino IDE to control hardware outputs from sensor inputs.
+  \item Troubleshot hardware connections and applied digital/analog input-output logic.
+\end{itemize}
 
-    \item \textbf{Learning Suppression Under High Noise:} Without error detection, error rates of $p \ge 0.005$ severely degrade classifier convergence, dropping training accuracy to $0.690 \pm 0.060$ (gate noise) and $0.790 \pm 0.030$ (environmental noise), and further down to $0.530$ and $0.620$ at $p = 0.010$.
+\vspace{4pt}
+\entry{Web \& Documentation Practice}{Self-Learning}
+\begin{itemize}
+  \item Built structured static web pages using HTML, applying basic layout and styling rules with CSS.
+  \item Typeset clean academic documents and mathematical expressions using LaTeX.
+\end{itemize}
 
-    \item \textbf{Diminishing Returns of Repeated Syndrome Extraction:} Accuracy improvements plateau after one to two rounds of syndrome extraction; additional rounds fail to yield perfect accuracy and can reduce final accuracy when underlying noise is high.
+\section*{Courses \& Certifications}
+\entry{Programming in C}{Infosys Springboard (Completed)}
+\begin{itemize}
+  \item Strengthened core programming logic, structured problem-solving and debugging skills in C.
+\end{itemize}
 
-    \item \textbf{Overfitting with Additional Variational Parameters:} Restricting the two-qubit Variational Quantum Classifier (VQC) to a single trainable rotational parameter ($\theta$) is necessary because introducing more than one parameter leads to overfitting.
-
-    \item \textbf{NISQ Hardware Imperfections and Noise:} Gate control errors, multi-qubit cross-talk, and periodic environmental decoherence on Noisy Intermediate-Scale Quantum (NISQ) devices distort quantum states and limit fault-tolerant execution.
-
-    \item \textbf{Scalability and Practical QML Utility:} Demonstrating consistent quantum advantage over classical machine learning algorithms at scale remains an unresolved challenge requiring further hardware and algorithmic advancements.
-
-    \item \textbf{Need for Flag Qubits and Error Mitigation:} Encoding logical qubits alone is insufficient for reliable execution; auxiliary techniques such as flag qubits and additional error-mitigation schemes are required to suppress ancilla-induced faults.
-
-    \item \textbf{Mathematical Typo in Logical Basis State $|00\rangle_L$:} Both documents misprint the four-qubit logical zero state as $|00\rangle_L = \frac{1}{\sqrt{2}}(|0000\rangle + |111\rangle)$, omitting the fourth qubit state in $|1111\rangle$.
-
-    \item \textbf{Document Formatting and Diagram Artifacts:} \texttt{Practical\_5.pdf} retains dummy Springer LNCS template metadata (placeholder ORCID numbers and sample affiliations) and clipped figure text, while \texttt{practical\_10 (3).pdf} contains an empty first page and corrupted ket labels (\texttt{qo)}, \texttt{91)}, \texttt{lao)}) in its circuit schematic.
-\end{enumerate}
+\section*{Interests \& Strengths}
+\begin{itemize}
+  \item \textbf{Areas of Interest:} Competitive Programming, Embedded Systems, Web Development
+  \item \textbf{Core Strengths:} Analytical Thinking, Consistency, Quick Learner, Attention to Detail
+\end{itemize}
 
 \end{document}
