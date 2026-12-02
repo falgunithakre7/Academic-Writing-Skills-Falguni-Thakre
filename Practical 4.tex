@@ -1,0 +1,212 @@
+\documentclass{article}
+\usepackage{amsmath}
+\usepackage[margin=1in]{geometry}
+\usepackage{graphicx}
+\title{Experiment No. 4}
+\author{Falguni Thakre}
+\date{2026-09-18}
+
+\begin{document}
+\maketitle
+\pagenumbering{gobble}
+\pagenumbering{arabic}
+
+\section{Expressions \& Equations}
+The well known Pythagorean theorem \(x^2 + y^2 = z^2\) was 
+proved to be invalid for other exponents. 
+Meaning the next equation has no integer solutions:
+
+\[ x^n + y^n = z^n \]
+
+\noindent Standard \LaTeX{} practice is to write inline math by enclosing it between \verb|\(...\)|:
+
+\begin{quote}
+In physics, the mass-energy equivalence is stated 
+by the equation \(E=mc^2\), discovered in 1905 by Albert Einstein.
+\end{quote}
+
+\noindent Instead if writing (enclosing) inline math between \verb|\(...\)| you can use \texttt{\$...\$} to achieve the same result:
+
+\begin{quote}
+In physics, the mass-energy equivalence is stated 
+by the equation $E=mc^2$, discovered in 1905 by Albert Einstein.
+\end{quote}
+
+\noindent Or, you can use \verb|\begin{math}...\end{math}|:
+
+\begin{quote}
+In physics, the mass-energy equivalence is stated 
+by the equation \begin{math}E=mc^2\end{math}, discovered in 1905 by Albert Einstein.
+\end{quote}
+
+The mass-energy equivalence is described by the famous equation
+
+\[E=mc^2\]
+
+discovered in 1905 by Albert Einstein. 
+In natural units ($c$ = 1), the formula expresses the identity
+
+\begin{equation}
+E=m
+\end{equation}
+
+This is a simple math expression \(\sqrt{x^2+1}\) inside text. 
+And this is also the same: 
+\begin{math}
+\sqrt{x^2+1}
+\end{math}
+but by using another command.
+
+This is a simple math expression without numbering
+\[\sqrt{x^2+1}\] 
+separated from text.
+
+This is also the same:
+\begin{displaymath}
+\sqrt{x^2+1}
+\end{displaymath}
+
+\ldots and this:
+\begin{equation*}
+\sqrt{x^2+1}
+\end{equation*}
+
+\section{Application of Subscripts and Superscripts}
+\[ \int\limits_0^1 x^2 + y^2 \ dx \]
+
+\[ \int_0^1 x^2 + y^2 \ dx \]
+
+\[ a_1^2 + a_2^2 = a_3^2 \]
+
+\[ (a^n)^{r+s} = a^{nr+ns}  \]
+
+\[ \sum_{n=1}^{\infty} \frac{1}{n^s} 
+= \prod_p \frac{1}{1 - p^{-s}} \]
+\\
+Here are some examples of simple usage of subscripts and superscripts:
+
+\[ \int\limits_0^1 x^2 + y^2 \ dx \]
+
+\vspace{1cm}
+
+Using superscript and subscripts in the same expression
+
+\[ a_1^2 + a_2^2 = a_3^2 \]
+\vspace{1cm}
+
+Longer subscripts and superscripts:
+
+\[ x^{2 \alpha} - 1 = y_{ij} + y_{ij}  \]
+
+\vspace{1cm}
+
+Nested subscripts and superscripts
+
+\[ (a^n)^{r+s} = a^{nr+ns} \]
+
+\vspace{1cm}
+
+Example of a mathematical equation with subscripts and superscripts
+
+\[ \sum_{i=1}^{\infty} \frac{1}{n^s} = \prod_p \frac{1}{1 - p^{-s}} \]
+
+\vspace{1cm}
+
+Squared root usage
+
+\[ \sqrt[4]{4ac} = \sqrt{4ac}\sqrt{4ac} \]
+
+\section{Fractions \& Binomials}
+
+The binomial coefficient, \(\binom{n}{k}\), is defined by the expression:
+\[
+    \binom{n}{k} = \frac{n!}{k!(n-k)!}
+\]
+
+Fractions can be used inline within the paragraph text, for 
+example \(\frac{1}{2}\), or displayed on their own line, 
+such as this:
+\[\frac{1}{2}\]
+
+We use the \texttt{amsmath} package command
+\verb|\text{...}| to create text-only fractions
+like this:
+
+\[\frac{\text{numerator}}{\text{denominator}}\]
+
+Without the \verb|\text{...}| command the result 
+looks like this:
+
+\[\frac{numerator}{denominator}\]
+
+Fractions typeset within a paragraph typically look like this: \(\frac{3x}{2}\). You can force \LaTeX{} to use the larger display style, such as \( \displaystyle \frac{3x}{2} \), which also has an effect on line spacing. The size of maths in a paragraph can also be reduced: \(\scriptstyle \frac{3x}{2}\) or \(\scriptscriptstyle \frac{3x}{2}\). For the \verb|\scriptscriptstyle| example note the reduction in spacing: characters are moved closer to the \textit{vinculum} (the line separating numerator and denominator).
+
+Equally, you can change the style of mathematics normally typeset in display style:
+
+\[f(x)=\frac{P(x)}{Q(x)}\quad \textrm{and}\quad \textstyle f(x)=\frac{P(x)}{Q(x)}\quad \textrm{and}\quad \scriptstyle f(x)=\frac{P(x)}{Q(x)}\]
+
+Fractions can be nested but, in this example, note how the default math styles, as used in the denominator, don't produce ideal results...
+
+\[ \frac{1+\frac{a}{b}}{1+\frac{1}{1+\frac{1}{a}}} \]
+
+\noindent ...so we use \verb|\displaystyle| to improve typesetting:
+
+\[ \frac{1+\frac{a}{b}} {\displaystyle 1+\frac{1}{1+\frac{1}{a}}} \]
+
+Here is an example which uses the \texttt{amsmath} \verb|\cfrac| command:
+
+\[
+  a_0+\cfrac{1}{a_1+\cfrac{1}{a_2+\cfrac{1}{a_3+\cdots}}}
+\]
+
+Here is another example, derived from the \texttt{amsmath} documentation, which demonstrates left
+and right placement of the numerator using \verb|\cfrac[l]| and \verb|\cfrac[r]| respectively:
+\[
+\cfrac[l]{1}{\sqrt{2}+
+\cfrac[r]{1}{\sqrt{2}+
+\cfrac{1}{\sqrt{2}+\dotsb}}}
+\]
+
+\newcommand*{\contfrac}[2]{%
+{
+  \rlap{$\dfrac{1}{\phantom{#1}}$}%
+  \genfrac{}{}{0pt}{0}{}{#1+#2}%
+}
+}
+\[
+  a_0 +
+  \contfrac{a_1}{
+  \contfrac{a_2}{
+  \contfrac{a_3}{
+  \genfrac{}{}{0pt}{0}{}{\ddots}
+  }}}
+\]
+\\
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.6\textwidth]{example-image-a}
+    \caption{A sample figure inserted using \texttt{\textbackslash includegraphics}.}
+    \label{fig:sample}
+\end{figure}
+
+\noindent Figure~\ref{fig:sample} can be referenced anywhere in the text using
+\verb|\ref{fig:sample}|.
+
+\section{Conclusion}
+
+In this experiment, a small \LaTeX{} document was successfully created to
+demonstrate the typesetting of mathematical content along with figures.
+Inline and displayed mathematics were written using \verb|\(...\)|,
+\verb|$...$|, \verb|\begin{math}|, \verb|\[...\]| and the
+\texttt{displaymath} and \texttt{equation} environments, and the difference
+between numbered and unnumbered equations was observed. The use of
+subscripts, superscripts, roots, summations, products and integrals was
+practised, followed by fractions and binomial coefficients, including nested
+fractions where \verb|\displaystyle| and the \texttt{amsmath} command
+\verb|\cfrac| were required to obtain proper output. Finally, a figure was
+inserted using the \texttt{graphicx} package through the \verb|\includegraphics|
+command inside a \texttt{figure} environment, along with a caption and a label
+for cross-referencing. Thus, the aim of creating a small document containing
+figures and mathematical content was achieved.
+
+\end{document}
