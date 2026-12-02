@@ -1,181 +1,47 @@
-\documentclass[10pt,a4paper]{article}
+\documentclass[11pt,a4paper]{article}
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
-\usepackage{amsmath,amssymb}
 \usepackage{geometry}
-\usepackage{fancyhdr}
-\usepackage{booktabs}
-\usepackage{cite}
-\usepackage{hyperref}
-\usepackage{quantikz}
-\usepackage{float}
-\geometry{margin=0.72in}
-\setlength{\parindent}{1em}
-\setlength{\parskip}{2pt}
-\title{\textbf{Variational Quantum Machine Learning with Quantum Error Detection}}
-\author{Falguni Thakre\\PRN: 26070521099}
+\geometry{margin=1in}
+\usepackage{enumitem}
+\usepackage{amsmath}
+\usepackage{titlesec}
+\usepackage{parskip}
+
+\title{Practical 12 \\ Summary of Technical Limitations and Document Issues \\ of Variational Quantum Machine Learning with Quantum Error Detection}
+\author{Falguni Thakre \\ PRN: 26070521099}
 \date{}
 
 \begin{document}
-\pagenumbering{gobble}
-\begin{center}
-    \maketitle
-\end{center}
 
-\newpage
-\vspace{-1.2em}
-\begin{center}
-    \tableofcontents
-\end{center}
+\maketitle
 
-\newpage
-\pagenumbering{arabic}
-\section{Introduction}
-Quantum machine learning (QML) combines quantum computing with machine learning. Quantum states can use superposition and entanglement, while quantum circuits can provide useful data representations for selected learning tasks \cite{biamonte2017}. One approach is the Variational Quantum Classifier (VQC), in which a parameterized quantum circuit is trained using a classical optimization process.
+\section*{Identified Technical and Document Issues}
 
-A major difficulty in implementing QML on real quantum hardware is noise. Gate imperfections and environmental effects can disturb quantum states and reduce model accuracy. This is especially important for Noisy Intermediate-Scale Quantum (NISQ) devices, which do not yet support large-scale fault-tolerant computation \cite{preskill2018}. Quantum error correction (QEC) and error detection are therefore important areas of research. Stabiliser codes detect errors by measuring properties, called syndromes, that should remain unchanged for valid encoded states \cite{gottesman1998,calderbank1996,steane1996,shor1995}.
+\begin{enumerate}[label=\textbf{\arabic*.}, leftmargin=*, itemsep=0.75em]
+    \item \textbf{Detection-Only Capability of the $[[4, 2, 2]]$ Stabiliser Code:} The chosen Calderbank-Shor-Steane (CSS) code protects two logical qubits using four physical qubits, but it only facilitates the detection---not active correction---of single-qubit $X$ and $Z$ errors via syndrome extraction.
 
-The Springer Nature study by Adermann, Suzuki, and Usman investigates whether a stabiliser-based error-detection code can improve the training of a QML model under noise \cite{adermann2026}. The authors simulate a simple VQC encoded using the $[[4,2,2]]$ stabiliser code. Their central finding is that error detection can improve training accuracy, but its success depends strongly on the reliability of the ancilla qubits used to implement logical rotations.
+    \item \textbf{Non-Transversal Logical Rotation Gates:} Logical rotation gates $R_X(\theta)$ cannot be applied transversally in the $[[4, 2, 2]]$ encoding, requiring auxiliary ancilla qubits and entangling CNOT sequences for implementation.
 
-\section{Variational Classifier and Logical Encoding}
+    \item \textbf{Ancilla-to-Data Error Propagation:} Because ancilla qubits interact directly with the physical data register via CNOT gates, errors occurring on the ancillas propagate to the physical qubits and generate correlated errors that may evade stabiliser detection.
 
-\subsection{Variational Quantum Classifier}
-The study uses a two-qubit VQC designed to classify the parity of two input bits. The inputs are encoded into the computational basis of two qubits. A parameterized circuit then applies single-qubit rotations and an entangling CNOT operation. The circuit contains one trainable rotational parameter, $\theta$, which is optimized over 100 training iterations. The output is obtained by measuring the first qubit in the $Z$ basis. The expectation value is estimated using 1000 measurement shots \cite{adermann2026}.
+    \item \textbf{Strict Ancilla Error Rate Thresholds:} Achieving a target training accuracy of at least $0.90$ requires keeping ancilla Pauli error rates below $p_{\text{anc}} = 0.003$ (mean fidelity $0.85$) under gate noise and $p_{\text{anc}} = 0.004$ (mean fidelity $0.83$) under environmental noise.
 
-A small classifier was selected to keep the simulation and resource requirements manageable. The model provides a simple setting in which the effect of error detection can be studied without the additional complexity of a larger QML architecture.
+    \item \textbf{Learning Suppression Under High Noise:} Without error detection, error rates of $p \ge 0.005$ severely degrade classifier convergence, dropping training accuracy to $0.690 \pm 0.060$ (gate noise) and $0.790 \pm 0.030$ (environmental noise), and further down to $0.530$ and $0.620$ at $p = 0.010$.
 
-\subsection{The $[[4,2,2]]$ Stabiliser Code}
-The $[[4,2,2]]$ Calderbank--Shor--Steane (CSS) code encodes two logical qubits into four physical qubits. It is used in the study because it is a relatively small code that can detect single-qubit $X$- and $Z$-type errors \cite{vaidman1996}. The logical computational basis states are represented as
-\begin{align*}
-|00\rangle_L &= \frac{|0000\rangle+|1111\rangle}{\sqrt{2}}, &
-|01\rangle_L &= \frac{|0011\rangle+|1100\rangle}{\sqrt{2}},\\
-|10\rangle_L &= \frac{|0101\rangle+|1010\rangle}{\sqrt{2}}, &
-|11\rangle_L &= \frac{|0110\rangle+|1001\rangle}{\sqrt{2}}.
-\end{align*}
+    \item \textbf{Diminishing Returns of Repeated Syndrome Extraction:} Accuracy improvements plateau after one to two rounds of syndrome extraction; additional rounds fail to yield perfect accuracy and can reduce final accuracy when underlying noise is high.
 
-The encoded circuit uses four physical qubits to represent the two logical qubits. Logical operations are implemented using physical gates. In particular, the logical rotation gates are not directly transversal in this code. The authors therefore use auxiliary ancilla qubits and sequences of CNOT gates to implement the rotations. These ancillas are important because errors affecting them can spread to the physical qubits through entangling operations \cite{adermann2026}.
+    \item \textbf{Overfitting with Additional Variational Parameters:} Restricting the two-qubit Variational Quantum Classifier (VQC) to a single trainable rotational parameter ($\theta$) is necessary because introducing more than one parameter leads to overfitting.
 
+    \item \textbf{NISQ Hardware Imperfections and Noise:} Gate control errors, multi-qubit cross-talk, and periodic environmental decoherence on Noisy Intermediate-Scale Quantum (NISQ) devices distort quantum states and limit fault-tolerant execution.
 
-\begin{figure}[H]
-\centering
-\small
-\begin{quantikz}[row sep=0.22cm, column sep=0.28cm]
-\lstick{$|q_0\rangle$} & \qw      & \qw      & \qw      & \qw & \qw      & \qw      & \qw \\
-\lstick{$|q_1\rangle$} & \targ{}  & \qw      & \qw      & \qw & \targ{}  & \qw      & \qw \\
-\lstick{$|q_2\rangle$} & \qw      & \targ{}  & \qw      & \qw & \qw      & \targ{}  & \qw \\
-\lstick{$|q_3\rangle$} & \qw      & \qw      & \targ{}  & \qw & \qw      & \qw      & \targ{} \\
-\lstick{$|a_0\rangle$} & \ctrl{-3} & \ctrl{-1} & \qw      & \gate{R_X(\theta)} & \ctrl{-3} & \ctrl{-1} & \qw \\
-\lstick{$|a_1\rangle$} & \qw      & \qw      & \ctrl{-3} & \gate{R_X(\theta)} & \qw      & \qw      & \ctrl{-3}
-\end{quantikz}
-\caption{Ancilla-assisted implementation of logical $R_X(\theta)$ rotations for the $[[4,2,2]]$ encoding, reproduced schematically from the circuit in the source document.}
-\label{fig:logical-rotation}
-\end{figure}
+    \item \textbf{Scalability and Practical QML Utility:} Demonstrating consistent quantum advantage over classical machine learning algorithms at scale remains an unresolved challenge requiring further hardware and algorithmic advancements.
 
-\section{Noise Models and Simulation}
-The authors study two types of noise: gate noise and environmental noise. In the gate-noise model, single-qubit gates are assigned a Pauli error rate $p$, while two-qubit gates are assigned an error rate of $2p$. In the environmental-noise model, Pauli errors are introduced periodically during the circuit. The simulations consider error rates between $p=0.001$ and $p=0.01$ \cite{adermann2026}.
+    \item \textbf{Need for Flag Qubits and Error Mitigation:} Encoding logical qubits alone is insufficient for reliable execution; auxiliary techniques such as flag qubits and additional error-mitigation schemes are required to suppress ancilla-induced faults.
 
-The study compares classifier training with and without syndrome extraction. Syndrome measurements identify whether an error has affected the encoded state. Runs in which an error is detected can be discarded, allowing the remaining accepted runs to contribute to the training process. The study also varies the amount of noise affecting the ancilla qubits to determine how their reliability influences the effectiveness of error detection.
+    \item \textbf{Mathematical Typo in Logical Basis State $|00\rangle_L$:} Both documents misprint the four-qubit logical zero state as $|00\rangle_L = \frac{1}{\sqrt{2}}(|0000\rangle + |111\rangle)$, omitting the fourth qubit state in $|1111\rangle$.
 
-\section{Results and Discussion}
-
-\subsection{Training Without Error Detection}
-Without error detection, increasing the noise level reduces the final training accuracy. At low error rates, the classifier is still able to learn, although its performance is affected. At higher error rates, particularly when $p \geq 0.005$, the learning process is significantly suppressed. This indicates that noise can hide or disturb the information required by the classifier to identify the input parity \cite{adermann2026}.
-
-\subsection{Effect of Syndrome Extraction}
-Introducing the $[[4,2,2]]$ code improves the final training accuracy at low noise levels, defined in the study as $p\leq 0.0025$. In general, syndrome extraction helps identify errors and improves the reliability of the encoded computation. However, the improvement does not continue indefinitely. The authors observe that accuracy often stops improving after approximately one or two rounds of syndrome extraction. Even with additional rounds, the classifier does not consistently reach perfect accuracy.
-
-At higher noise levels, the results become less consistent. Adding more syndrome extraction rounds does not always improve performance and can sometimes reduce the final accuracy. This shows that error detection alone is not sufficient when the underlying noise, especially ancilla noise, is too high \cite{adermann2026}.
-
-
-\begin{table}[H]
-\centering
-\caption{Training accuracy without error detection for the noise levels reported in the source.}
-\small
-\begin{tabular}{llcc}
-\toprule
-\textbf{Noise model} & $\boldsymbol{p}$ & \textbf{Training accuracy} & \textbf{Mean physical fidelity}\\
-\midrule
-Gate noise & 0.001 & $0.943\pm0.006$ & 0.94\\
-Gate noise & 0.005 & $0.690\pm0.060$ & 0.75\\
-Gate noise & 0.010 & $0.530\pm0.040$ & 0.57\\
-Environmental & 0.001 & $0.957\pm0.005$ & 0.95\\
-Environmental & 0.005 & $0.790\pm0.030$ & 0.80\\
-Environmental & 0.010 & $0.620\pm0.060$ & 0.65\\
-\bottomrule
-\end{tabular}
-\label{tab:training-accuracy}
-\end{table}
-
-\subsection{Ancilla Errors and Error Thresholds}
-A key result of the study is that errors in ancilla qubits can propagate to the physical qubits. The ancillas interact with the encoded register through CNOT gates. An error introduced on an ancilla can therefore spread through the circuit and produce more complicated errors on the physical qubits. Some of these propagated errors may not be detected by the stabiliser measurements.
-
-The authors define an operational threshold by requiring a minimum training accuracy of 0.90. Under this condition, the estimated maximum ancilla Pauli error rates are:
-\begin{itemize}
-    \setlength{\itemsep}{0pt}
-    \item \textbf{Gate-noise model:} $p_{\mathrm{anc}}=0.003$.
-    \item \textbf{Environmental-noise model:} $p_{\mathrm{anc}}=0.004$.
-\end{itemize}
-The corresponding mean ancilla fidelities are approximately 0.85 and 0.83, respectively \cite{adermann2026}.
-
-\begin{table}[h]
-\centering
-\caption{Summary of the ancilla error thresholds reported in the study.}
-\small
-\begin{tabular}{lcc}
-\toprule
-\textbf{Noise model} & \textbf{Ancilla error threshold} & \textbf{Mean ancilla fidelity}\\
-\midrule
-Gate noise & 0.003 & 0.85\\
-Environmental noise & 0.004 & 0.83\\
-\bottomrule
-\end{tabular}
-\end{table}
-
-These results demonstrate that the performance of an error-detection scheme depends not only on the encoded physical qubits but also on the quality of the ancilla qubits. If ancilla errors are too frequent, they can undermine the protection provided by syndrome extraction.
-
-\section{Conclusion}
-The study demonstrates, through classical simulations, that stabiliser-based error detection can improve the training accuracy of a variational quantum classifier operating in a noisy environment. The $[[4,2,2]]$ code provides a compact way to encode two logical qubits and detect certain single-qubit errors. However, the benefits are limited by errors in the ancilla qubits used to implement logical rotations.
-
-The reported ancilla error thresholds are $0.003$ for gate noise and $0.004$ for environmental noise, for a target training accuracy of at least 0.90. Above these levels, error detection becomes less reliable because ancilla errors can propagate to the physical register and create errors that are difficult to detect.
-
-Overall, the paper highlights an important challenge for practical QML: protecting the logical qubits is not enough if the auxiliary qubits and operations used during the computation remain vulnerable to noise. The authors suggest that additional techniques, such as flag qubits and further error-mitigation methods, may be needed to improve reliability. The work provides a proof of concept for combining QML with quantum error detection and offers useful direction for future research on more reliable quantum machine-learning systems \cite{chamberland2020,chao2020}.
-
-\begin{thebibliography}{12}
-\bibitem{adermann2026}
-E. Adermann, H. Suzuki, and M. Usman, ``Variational quantum machine learning with quantum error detection,'' \emph{Quantum Machine Intelligence}, vol. 8, article 1, 2026. doi: 10.1007/s42484-026-00347-y.
-
-\bibitem{biamonte2017}
-J. Biamonte \emph{et al.}, ``Quantum machine learning,'' \emph{Nature}, vol. 549, pp. 195--202, 2017.
-
-\bibitem{preskill2018}
-J. Preskill, ``Quantum computing in the NISQ era and beyond,'' \emph{Quantum}, vol. 2, p. 79, 2018.
-
-\bibitem{gottesman1998}
-D. Gottesman, ``The Heisenberg representation of quantum computers,'' \emph{Physical Review A}, vol. 57, pp. 127--137, 1998.
-
-\bibitem{calderbank1996}
-A. R. Calderbank and P. W. Shor, ``Good quantum error-correcting codes exist,'' \emph{Physical Review A}, vol. 54, pp. 1098--1105, 1996.
-
-\bibitem{steane1996}
-A. M. Steane, ``Error correcting codes in quantum theory,'' \emph{Physical Review Letters}, vol. 77, pp. 793--797, 1996.
-
-\bibitem{shor1995}
-P. W. Shor, ``Scheme for reducing decoherence in quantum computer memory,'' \emph{Physical Review A}, vol. 52, pp. 2493--2496, 1995.
-
-\bibitem{vaidman1996}
-L. Vaidman, L. Goldenberg, and S. Wiesner, ``Error prevention scheme with four particles,'' \emph{Physical Review A}, vol. 54, pp. 1745--1748, 1996.
-
-\bibitem{huggins2021}
-W. J. Huggins \emph{et al.}, ``Virtual distillation for quantum error mitigation,'' \emph{Physical Review X}, vol. 11, p. 041036, 2021.
-
-\bibitem{arute2019}
-F. Arute \emph{et al.}, ``Quantum supremacy using a programmable superconducting processor,'' \emph{Nature}, vol. 574, pp. 505--510, 2019.
-
-\bibitem{chamberland2020}
-C. Chamberland \emph{et al.}, ``Flag fault-tolerant error correction with arbitrary distance codes,'' \emph{Physical Review X}, vol. 10, p. 011022, 2020.
-
-\bibitem{chao2020}
-R. Chao and B. W. Reichardt, ``Flag fault-tolerant error correction for any stabilizer code,'' \emph{PRX Quantum}, vol. 1, p. 010302, 2020.
-\end{thebibliography}
+    \item \textbf{Document Formatting and Diagram Artifacts:} \texttt{Practical\_5.pdf} retains dummy Springer LNCS template metadata (placeholder ORCID numbers and sample affiliations) and clipped figure text, while \texttt{practical\_10 (3).pdf} contains an empty first page and corrupted ket labels (\texttt{qo)}, \texttt{91)}, \texttt{lao)}) in its circuit schematic.
+\end{enumerate}
 
 \end{document}
