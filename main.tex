@@ -1,87 +1,227 @@
-\documentclass[10.5pt,a4paper]{article}
+\documentclass[25pt, a4paper, landscape, margin=6mm, innermargin=8mm,
+               blockverticalspace=16mm, colspace=8mm, subcolspace=6mm]{tikzposter}
 
-\usepackage[margin=0.7in,top=0.55in,bottom=0.55in]{geometry}
 \usepackage[T1]{fontenc}
-\usepackage{lmodern}
-\usepackage[usenames,dvipsnames]{xcolor}
-\usepackage{enumitem}
-\usepackage{titlesec}
-\usepackage[colorlinks=true,urlcolor=NavyBlue]{hyperref}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath, amssymb}
+\usepackage{braket}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.16}
+\usetikzlibrary{calc}
 
-\pagestyle{empty}
-\setlength{\parindent}{0pt}
-\setlength{\parskip}{0pt}
+\definecolor{navy}{HTML}{0F2740}
+\definecolor{teal}{HTML}{0B6B66}
+\definecolor{gateblue}{HTML}{1D4E89}
+\definecolor{envorange}{HTML}{C2570C}
+\definecolor{paper}{HTML}{EEF2F6}
+\definecolor{chip}{HTML}{EEF4F8}
 
-\definecolor{accent}{HTML}{1F3A5F}
-\titleformat{\section}{\large\bfseries\color{accent}\scshape}{}{0em}{}[\vspace{-0.6em}\color{accent}\rule{\linewidth}{0.6pt}]
-\titlespacing*{\section}{0pt}{9pt}{5pt}
+\definecolorstyle{mine}{
+  \definecolor{colorOne}{named}{navy}
+  \definecolor{colorTwo}{named}{teal}
+  \definecolor{colorThree}{named}{paper}
+}{
+  \colorlet{backgroundcolor}{paper}
+  \colorlet{framecolor}{navy}
+  \colorlet{titlefgcolor}{white}
+  \colorlet{titlebgcolor}{navy}
+  \colorlet{blocktitlebgcolor}{navy}
+  \colorlet{blocktitlefgcolor}{white}
+  \colorlet{blockbodybgcolor}{white}
+  \colorlet{innerblocktitlebgcolor}{teal}
+  \colorlet{innerblocktitlefgcolor}{white}
+  \colorlet{innerblockbodybgcolor}{white}
+}
+\usetheme{Default}
+\usecolorstyle{mine}
+\useblockstyle{Default}
+\usetitlestyle{Default}
 
-\setlist[itemize]{leftmargin=1.3em,itemsep=1.5pt,topsep=2pt,parsep=0pt,label=\textbullet}
-
-\newcommand{\entry}[2]{\textbf{#1}\hfill #2\par}
-\newcommand{\subentry}[2]{\textit{#1}\hfill\textit{#2}\par}
+\title{\parbox{0.8\linewidth}{\centering Variational Quantum Machine Learning\\ with Quantum Error Detection}}
+\author{Falguni Thakre \;|\; PRN: 26070521099}
+\institute{B.Tech CSE, Symbiosis Institute of Technology, Nagpur\\[2pt]
+  \normalsize A review of Adermann, Suzuki \& Usman, \textit{Quantum Machine Intelligence} \textbf{8}, article 1 (2026) [1]}
 
 \begin{document}
+\maketitle
 
-\begin{center}
-  {\Huge\bfseries\color{accent} Falguni Deepak Thakre}\\[5pt]
-  Nagpur, Maharashtra, India \quad$|$\quad
-  \href{mailto:falguni.thakre.batch2026@sitnagpur.siu.edu.in}{falguni.thakre.batch2026@sitnagpur.siu.edu.in}
-\end{center}
+\begin{columns}
 
-\section*{Objective}
-First-year B.Tech Computer Science and Engineering student with a strong interest in logical
-problem-solving, software development and embedded systems. Building a solid foundation in C
-programming through structured coursework, certification and hands-on projects, and seeking
-opportunities to apply and grow these skills.
+\column{0.25}
+\block{Why add error detection to QML?}{
+  NISQ devices are noisy: gate imperfections and environmental effects
+  reduce the accuracy of quantum machine-learning models [2, 3].
+  Stabiliser codes detect errors by measuring \emph{syndromes} that stay
+  unchanged for valid encoded states. The study asks whether the
+  $[[4,2,2]]$ code can improve training of a variational quantum
+  classifier (VQC) under noise.
+}
 
-\section*{Education}
-\entry{Bachelor of Technology (B.Tech) in Computer Science and Engineering}{2026 -- 2030 (Expected)}
-\subentry{Symbiosis Institute of Technology, Nagpur, Maharashtra}{1st Year Undergraduate}
-\begin{itemize}
-  \item \textbf{Relevant Coursework:} Programming for Problem Solving, Engineering Mathematics, Basic Electronics
-\end{itemize}
+\block{The $[[4,2,2]]$ stabiliser code}{
+  A CSS code that encodes 2 logical qubits in 4 physical qubits and detects
+  single-qubit $X$- and $Z$-type errors [8].
+  \begin{align*}
+    \ket{00}_L &= \tfrac{\ket{0000}+\ket{1111}}{\sqrt2}, &
+    \ket{01}_L &= \tfrac{\ket{0011}+\ket{1100}}{\sqrt2},\\
+    \ket{10}_L &= \tfrac{\ket{0101}+\ket{1010}}{\sqrt2}, &
+    \ket{11}_L &= \tfrac{\ket{0110}+\ket{1001}}{\sqrt2}.
+  \end{align*}
+}
 
-\vspace{4pt}
-\entry{Higher Secondary Education (Class XII)}{2026}
-\subentry{M.H.J. Institute of Science \& Commerce, Nagpur, Maharashtra}{Percentage: 70.67\%}
-\begin{itemize}
-  \item \textbf{Stream:} Science (Physics, Chemistry, Mathematics)
-\end{itemize}
+\block{Central finding}{
+  \textbf{Error detection can improve training accuracy, but only if the
+  ancilla qubits are reliable.}
+}
 
-\section*{Technical Skills}
-\begin{itemize}
-  \item \textbf{Programming Languages:} C (variables, control structures, loops, arrays, functions)
-  \item \textbf{Web Technologies:} HTML5, CSS3 (basics)
-  \item \textbf{Hardware \& Prototyping:} Arduino UNO (basic microcontroller programming and circuit interfacing)
-  \item \textbf{Tools \& Documentation:} LaTeX, Arduino IDE, VS Code
-\end{itemize}
+\column{0.25}
+\block{Two-qubit classifier}{
+  \begin{tabular}{@{}p{0.27\linewidth}p{0.68\linewidth}@{}}
+    \textbf{Task}      & Parity of two input bits\\[3pt]
+    \textbf{Circuit}   & 2 qubits: rotations + CNOT\\[3pt]
+    \textbf{Parameter} & One trainable angle $\theta$\\[3pt]
+    \textbf{Training}  & 100 iterations\\[3pt]
+    \textbf{Readout}   & $Z$ on qubit 1, 1000 shots
+  \end{tabular}
+}
 
-\section*{Projects}
-\entry{Basic Microcontroller Projects (Arduino UNO)}{Academic / Self-Initiated}
-\begin{itemize}
-  \item Assembled introductory hardware circuits using an Arduino UNO, breadboard, LEDs and basic sensors.
-  \item Wrote and uploaded C++-based sketches via the Arduino IDE to control hardware outputs from sensor inputs.
-  \item Troubleshot hardware connections and applied digital/analog input-output logic.
-\end{itemize}
+\block{Ancilla-assisted $R_X(\theta)$}{
+  Logical rotations are not transversal here, so ancilla qubits and CNOTs
+  implement them. Ancilla errors can spread to the data qubits.
+  \vspace{4mm}
 
-\vspace{4pt}
-\entry{Web \& Documentation Practice}{Self-Learning}
-\begin{itemize}
-  \item Built structured static web pages using HTML, applying basic layout and styling rules with CSS.
-  \item Typeset clean academic documents and mathematical expressions using LaTeX.
-\end{itemize}
+  \begin{center}
+  \begin{tikzpicture}[x=1cm, y=1.6cm, line width=0.8pt, scale=1.0,
+      every node/.style={font=\small}]
+    \def\yq{0}   \def\yr{-0.9}  \def\yt{-1.8}  \def\ys{-2.7}
+    \def\ya{-4.0} \def\yb{-5.0}
+    \foreach \y/\l in {0/q_0, -0.9/q_1, -1.8/q_2, -2.7/q_3, -4.0/a_0, -5.0/a_1}{
+      \draw (0,\y) -- (9.2,\y);
+      \node[left] at (0,\y) {$\ket{\l}$};
+    }
+    \newcommand{\cnot}[3]{%
+      \draw (#1,#2) -- (#1,#3);
+      \fill (#1,#2) circle (0.09);
+      \node[draw, circle, fill=white, inner sep=0pt, minimum size=0.36cm] at (#1,#3) {};
+      \draw (#1-0.18,#3) -- (#1+0.18,#3);
+      \draw (#1,#3-0.18) -- (#1,#3+0.18);}
+    \cnot{1.0}{-4.0}{-0.9}
+    \cnot{2.0}{-4.0}{-1.8}
+    \cnot{3.0}{-5.0}{-2.7}
+    \node[draw, fill=white, minimum width=1.4cm, minimum height=0.5cm, inner sep=1pt] at (4.8,-4.0) {$R_X(\theta)$};
+    \node[draw, fill=white, minimum width=1.4cm, minimum height=0.5cm, inner sep=1pt] at (4.8,-5.0) {$R_X(\theta)$};
+    \cnot{6.6}{-4.0}{-0.9}
+    \cnot{7.6}{-4.0}{-1.8}
+    \cnot{8.6}{-5.0}{-2.7}
+  \end{tikzpicture}
 
-\section*{Courses \& Certifications}
-\entry{Programming in C}{Infosys Springboard (Completed)}
-\begin{itemize}
-  \item Strengthened core programming logic, structured problem-solving and debugging skills in C.
-\end{itemize}
+  {\small\textbf{Fig.\,1} Ancilla-assisted logical $R_X(\theta)$, redrawn schematically from [1].}
+  \end{center}
+}
 
-\section*{Interests \& Strengths}
-\begin{itemize}
-  \item \textbf{Areas of Interest:} Competitive Programming, Embedded Systems, Web Development
-  \item \textbf{Core Strengths:} Analytical Thinking, Consistency, Quick Learner, Attention to Detail
-\end{itemize}
+\column{0.25}
+\block{Two noise models}{
+  \begin{tabular}{@{}p{0.47\linewidth}p{0.47\linewidth}@{}}
+    \textcolor{gateblue}{\textbf{Gate noise}} &
+    \textcolor{envorange}{\textbf{Environmental}}\\
+    1-qubit gates: Pauli error rate $p$. 2-qubit gates: $2p$. &
+    Pauli errors introduced periodically during the circuit.
+  \end{tabular}
+  \medskip
+
+  Error rates swept from $p=0.001$ to $0.01$, with and without syndrome
+  extraction. Runs where an error is detected are discarded; accepted runs
+  train the model. Ancilla noise is varied separately.
+}
+
+\block{No error detection}{
+  \begin{center}
+  \begin{tikzpicture}
+    \begin{axis}[
+        ybar, bar width=26pt, width=0.95\linewidth, height=11cm,
+        ymin=0, ymax=1.3, ytick={0,0.25,0.5,0.75,1.0},
+        symbolic x coords={0.001,0.005,0.010},
+        xtick=data, enlarge x limits=0.28,
+        xlabel={Pauli error rate $p$}, ylabel={Training accuracy},
+        ymajorgrids, grid style={gray!25},
+        legend style={at={(0.5,-0.42)}, anchor=north, legend columns=2,
+                      draw=none, font=\small},
+        nodes near coords, every node near coord/.append style={font=\scriptsize, rotate=90, anchor=west},
+        point meta=y, /pgf/number format/fixed, /pgf/number format/precision=3,
+        tick label style={font=\small}, label style={font=\small},
+      ]
+      \addplot+[fill=gateblue, draw=gateblue, error bars/.cd, y dir=both, y explicit]
+        coordinates {(0.001,0.943) +- (0,0.006) (0.005,0.690) +- (0,0.060) (0.010,0.530) +- (0,0.040)};
+      \addplot+[fill=envorange, draw=envorange, error bars/.cd, y dir=both, y explicit]
+        coordinates {(0.001,0.957) +- (0,0.005) (0.005,0.790) +- (0,0.030) (0.010,0.620) +- (0,0.060)};
+      \draw[dashed, thick] (rel axis cs:0,0.9/1.3) -- (rel axis cs:1,0.9/1.3)
+        node[above left, font=\scriptsize, pos=1] {target 0.90};
+      \legend{Gate noise, Environmental noise}
+    \end{axis}
+  \end{tikzpicture}
+  \end{center}
+  Learning is significantly suppressed at $p\ge 0.005$. Mean physical
+  fidelity falls from 0.94--0.95 to 0.57--0.65 across the range [1].
+}
+
+\column{0.25}
+\block{With syndrome extraction}{
+  \begin{itemize}
+    \item Final training accuracy improves at low noise, $p\le 0.0025$.
+    \item Gains stop after roughly \textbf{1--2 rounds}, and accuracy does
+          not consistently reach perfect.
+    \item At higher noise, extra rounds do not always help and can lower accuracy.
+    \item Error detection alone is not enough when ancilla noise is too high.
+  \end{itemize}
+}
+
+\block{How noisy can the ancillas be?}{
+  Maximum ancilla Pauli error rate $p_{\mathrm{anc}}$ that still gives
+  training accuracy $\ge 0.90$:
+  \medskip
+
+  \begin{center}
+  \renewcommand{\arraystretch}{1.3}
+  \begin{tabular}{@{}lcc@{}}
+    \hline
+    \textbf{Noise model} & $p_{\mathrm{anc}}$ & \textbf{Ancilla fidelity}\\
+    \hline
+    \textcolor{gateblue}{Gate}              & \textbf{0.003} & $\approx 0.85$\\
+    \textcolor{envorange}{Environmental}    & \textbf{0.004} & $\approx 0.83$\\
+    \hline
+  \end{tabular}
+  \end{center}
+  \smallskip
+
+  Ancillas touch the encoded register via CNOTs, so an ancilla error can
+  spread into complex physical-qubit errors that stabiliser measurements
+  may miss.
+}
+
+\end{columns}
+
+\block{Conclusions}{
+  \begin{minipage}[t]{0.32\linewidth}
+    \textbf{Detection helps, within limits.} In classical simulations, the
+    $[[4,2,2]]$ code improves VQC training accuracy under noise.
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.32\linewidth}
+    \textbf{Ancillas set the limit.} Above 0.003 (gate) and 0.004
+    (environmental), ancilla errors propagate and become hard to detect.
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.32\linewidth}
+    \textbf{Next steps.} Flag qubits and further error mitigation may be
+    needed [11, 12]. A proof of concept for QML with error detection.
+  \end{minipage}
+}
+
+\block{References}{\small 
+  \small
+  [1] E.~Adermann, H.~Suzuki, M.~Usman, \textit{Quantum Mach.\ Intell.} \textbf{8}, 1 (2026), doi:10.1007/s42484-026-00347-y.\quad
+  [2] J.~Biamonte et al., \textit{Nature} \textbf{549}, 195--202 (2017).\quad
+  [3] J.~Preskill, \textit{Quantum} \textbf{2}, 79 (2018).\quad
+  [8] L.~Vaidman, L.~Goldenberg, S.~Wiesner, \textit{Phys.\ Rev.\ A} \textbf{54}, 1745 (1996).\quad
+  [11] C.~Chamberland et al., \textit{Phys.\ Rev.\ X} \textbf{10}, 011022 (2020).\quad
+  [12] R.~Chao, B.~W.~Reichardt, \textit{PRX Quantum} \textbf{1}, 010302 (2020).\quad
+  All results shown are those reported in [1].}
 
 \end{document}
